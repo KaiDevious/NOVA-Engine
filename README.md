@@ -2,38 +2,34 @@
 
 A separate backend project for NOVA OS.
 
-## Current stage
+## Deployment status
 
-This repository starts the engine foundation. It is **not yet a live browser service**.
+The Cloudflare Worker deployment foundation is configured. Once the GitHub Actions secrets are present, pushes to `main` that change `worker/**`, `wrangler.toml`, or the deployment workflow automatically deploy the Worker.
 
-The intended architecture is:
-- NOVA OS remains the user interface on GitHub Pages.
-- NOVA Engine provides authenticated backend APIs.
-- Browser rendering runs in an isolated, managed browser environment.
-- The engine enforces an explicit destination allowlist and does not provide an unrestricted proxy, tunnel, or network-restriction bypass.
+**This is an API foundation, not yet a working cloud browser.** Browser rendering and Wisp transport are explicitly reported as not configured.
 
-## Repository layout
+## Cloudflare deployment setup
 
-- `src/server.js` — small Node.js HTTP API for health and destination-policy checks.
-- `.env.example` — local configuration example.
-- `docs/ARCHITECTURE.md` — implementation plan and security boundaries.
+In this repository's GitHub Settings → Secrets and variables → Actions, add:
 
-## Run locally
+- `CLOUDFLARE_API_TOKEN` — an account API token with permission to edit Workers.
+- `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID.
 
-Requires Node.js 20 or newer.
+Do not commit either value or share it in chat. The deployment workflow is `.github/workflows/deploy-engine.yml`.
 
-```sh
-cp .env.example .env
-node src/server.js
-```
+Expected Worker name: `nova-engine`. After deployment, its default address will be shown in the GitHub Actions deployment log, typically `https://nova-engine.<your-workers-subdomain>.workers.dev`.
 
-The API listens on port 8787 by default.
+## Endpoints
 
-- `GET /health`
-- `POST /api/policy/check` with JSON body `{"url":"https://example.com"}`
+- `GET /health` — service status.
+- `POST /api/policy/check` — checks whether an HTTP(S) destination hostname is in the configured exact-host allowlist.
 
-Set `NOVA_ALLOWED_HOSTS` to a comma-separated list of exact hostnames. No destinations are permitted until an administrator configures the list.
+The allowlist is empty by default, so all destination checks are denied until an administrator configures it. The API does not fetch or proxy websites.
 
-## Deployment
+## Architecture
 
-No hosting or cloud browser has been configured yet. Do not put API tokens or secrets in this repository. Configure secrets in the deployment platform when a deployment target is selected.
+- NOVA OS remains the frontend on GitHub Pages.
+- NOVA Engine is a separate Cloudflare Worker API.
+- A managed browser-rendering runtime and authenticated interactive session transport still need to be implemented.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
