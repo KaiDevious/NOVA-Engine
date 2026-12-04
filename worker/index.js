@@ -91,7 +91,7 @@ export default {
           keepAlive: 600000,
           targets: true,
           liveViewUrlExpiresInMs: 300000,
-          guardrails: { allowedDomains: ["kaidevious.github.io"] }
+          guardrails: { allowedDomains: ["kaidevious.github.io", "nova-api.kssteele89.workers.dev", "nova-engine.kssteele89.workers.dev"] }
         });
         const target = await env.BROWSER.devtools.newTarget(
           session.sessionId,
