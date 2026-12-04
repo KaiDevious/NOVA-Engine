@@ -1,0 +1,13 @@
+{
+  "name": "nova-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend foundation for NOVA OS",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js"
+  }
+}
