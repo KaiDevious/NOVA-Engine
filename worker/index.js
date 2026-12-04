@@ -57,9 +57,26 @@ export default {
       return json({
         name: "NOVA Engine",
         status: "online",
-        version: "0.2.0",
+        version: "0.2.1",
         browserRendering: env.BROWSER ? "configured" : "not_configured",
         browserTest: "restricted_to_nova_site"
+      }, 200, cors);
+    }
+
+    // Safe runtime diagnostic: reports binding presence and method availability only.
+    // It never returns credentials, session IDs, browser data, or provider responses.
+    if (request.method === "GET" && url.pathname === "/diagnostics/browser") {
+      const browser = env.BROWSER;
+      return json({
+        name: "NOVA Engine Browser Run diagnostic",
+        version: "0.2.1",
+        bindingPresent: Boolean(browser),
+        bindingType: typeof browser,
+        acquireAvailable: typeof browser?.acquire === "function",
+        getLiveViewAvailable: typeof browser?.getLiveView === "function",
+        closeSessionAvailable: typeof browser?.closeSession === "function",
+        devtoolsAvailable: typeof browser?.devtools === "object" && browser.devtools !== null,
+        newTargetAvailable: typeof browser?.devtools?.newTarget === "function"
       }, 200, cors);
     }
 
